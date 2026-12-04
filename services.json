@@ -1,0 +1,5 @@
+[
+    {"name": "auth1", "url": "https://api.example1.com/sms", "method": "POST", "headers": {"Content-Type": "application/json"}, "payload": "{\"phone\": \"{phone}\"}"},
+    {"name": "auth2", "url": "https://api.example2.com/login", "method": "POST", "headers": {"Content-Type": "application/x-www-form-urlencoded"}, "payload": "phone={phone}"},
+    {"name": "auth3", "url": "https://api.example3.com/otp", "method": "POST", "headers": {"Content-Type": "application/json"}, "payload": "{\"msisdn\": \"{phone}\"}"}
+]
